@@ -1,0 +1,88 @@
+.add-ons-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-4);
+  margin-bottom: var(--space-8);
+}
+
+.add-on-card {
+  cursor: pointer;
+  border: 1px solid var(--border-subtle);
+  transition: all var(--transition-normal);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 180px;
+}
+
+.add-on-card:hover {
+  border-color: var(--border-gold);
+  transform: translateY(-2px);
+}
+
+.add-on-card.selected {
+  border-color: var(--color-primary);
+  background: var(--color-primary-subtle);
+  box-shadow: var(--shadow-gold);
+}
+
+.add-on-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-3);
+}
+
+.selection-checkbox {
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--border-prominent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition-fast);
+}
+
+.selection-checkbox.active {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+}
+
+.checkmark {
+  color: var(--color-text-dark);
+  font-size: 12px;
+  font-weight: bold;
+  line-height: 1;
+}
+
+.add-on-name {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
+  margin-bottom: var(--space-2);
+}
+
+.add-on-desc {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+  margin-bottom: var(--space-4);
+  flex-grow: 1;
+}
+
+.add-on-rate-indicator {
+  font-size: var(--font-size-xs);
+  color: var(--color-primary);
+  font-style: italic;
+  border-top: 1px solid var(--border-subtle);
+  padding-top: var(--space-2);
+}
+
+@media (max-width: 768px) {
+  .add-ons-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
