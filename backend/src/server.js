@@ -3,6 +3,8 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import vehicleRoutes from './routes/vehicleRoutes.js';
 import pricingRoutes from './routes/pricingRoutes.js';
+import bookingRoutes from './routes/bookingRoutes.js';
+import adminRoutes from './routes/adminRoutes.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { isSupabaseConfigured } from './config/supabase.js';
 
@@ -30,6 +32,12 @@ app.get('/api/health', (req, res) => {
 // Phase 2 Routes
 app.use('/api/vehicles', vehicleRoutes);
 app.use('/api/pricing', pricingRoutes);
+
+// Phase 5 Routes
+app.use('/api/bookings', bookingRoutes);
+
+// Phase 6 Routes (Admin Management & Dispatch Platform)
+app.use('/api/admin', adminRoutes);
 
 // Error Handling Middlewares
 app.use(notFoundHandler);

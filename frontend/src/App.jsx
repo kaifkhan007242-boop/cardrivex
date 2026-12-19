@@ -5,16 +5,36 @@ import Button from './components/ui/Button';
 import Card from './components/ui/Card';
 import Badge from './components/ui/Badge';
 import BookingWizard from './components/booking/BookingWizard';
+import AdminApp from './admin/AdminApp';
 import './App.css';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
 
 function App() {
+  const [isAdminRoute, setIsAdminRoute] = useState(() => {
+    return window.location.pathname.startsWith('/admin') || window.location.hash === '#admin';
+  });
+
+  useEffect(() => {
+    const handleLocationChange = () => {
+      setIsAdminRoute(window.location.pathname.startsWith('/admin') || window.location.hash === '#admin');
+    };
+
+    window.addEventListener('popstate', handleLocationChange);
+    window.addEventListener('hashchange', handleLocationChange);
+
+    return () => {
+      window.removeEventListener('popstate', handleLocationChange);
+      window.removeEventListener('hashchange', handleLocationChange);
+    };
+  }, []);
+
   const [vehicles, setVehicles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeCategory, setActiveCategory] = useState('all');
 
   useEffect(() => {
+    if (isAdminRoute) return; // Skip vehicle fetch if on admin view
     const fetchVehicles = async () => {
       try {
         const res = await fetch(`${API_BASE_URL}/vehicles`);
@@ -30,7 +50,18 @@ function App() {
     };
 
     fetchVehicles();
-  }, []);
+  }, [isAdminRoute]);
+
+  if (isAdminRoute) {
+    return (
+      <AdminApp
+        onBackToHome={() => {
+          window.history.pushState({}, '', '/');
+          setIsAdminRoute(false);
+        }}
+      />
+    );
+  }
 
   const filteredVehicles = activeCategory === 'all'
     ? vehicles
@@ -234,7 +265,10 @@ function App() {
         </section>
       </main>
 
-      <Footer />
+      <Footer onOpenAdmin={() => {
+        window.history.pushState({}, '', '/admin');
+        setIsAdminRoute(true);
+      }} />
     </div>
   );
 }

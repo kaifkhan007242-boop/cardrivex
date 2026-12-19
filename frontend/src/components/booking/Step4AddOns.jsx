@@ -30,11 +30,9 @@ const DEFAULT_ADD_ONS = [
 
 export const Step4AddOns = ({ selectedAddOns, onToggleAddOn, onNext, onPrev }) => {
   const [addOns, setAddOns] = useState(DEFAULT_ADD_ONS);
-  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     const fetchAddOns = async () => {
-      setLoading(true);
       try {
         const res = await fetch(`${API_BASE_URL}/pricing/add-ons`);
         const json = await res.json();
@@ -49,8 +47,6 @@ export const Step4AddOns = ({ selectedAddOns, onToggleAddOn, onNext, onPrev }) =
         }
       } catch (err) {
         console.warn('API add-on service unavailable; using standard catalog.', err);
-      } finally {
-        setLoading(false);
       }
     };
 

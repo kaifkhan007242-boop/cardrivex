@@ -55,12 +55,10 @@ const DEFAULT_CATEGORIES = [
 
 export const Step3VehicleCategory = ({ selectedCategory, passengerCount, onSelect, onNext, onPrev }) => {
   const [vehicles, setVehicles] = useState(DEFAULT_CATEGORIES);
-  const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState(null);
 
   useEffect(() => {
     const fetchVehicles = async () => {
-      setLoading(true);
       try {
         const res = await fetch(`${API_BASE_URL}/vehicles`);
         const json = await res.json();
@@ -84,8 +82,6 @@ export const Step3VehicleCategory = ({ selectedCategory, passengerCount, onSelec
       } catch (err) {
         // Fallback gracefully without breaking UI
         console.warn('API vehicle category service unavailable; using standard classes.', err);
-      } finally {
-        setLoading(false);
       }
     };
 

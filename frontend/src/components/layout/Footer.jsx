@@ -1,7 +1,9 @@
 import React from 'react';
 import './Footer.css';
 
-export const Footer = () => {
+const CURRENT_YEAR = new Date().getFullYear();
+
+export const Footer = ({ onOpenAdmin }) => {
   return (
     <footer className="site-footer" id="contact">
       <div className="container footer-container">
@@ -65,7 +67,7 @@ export const Footer = () => {
         {/* Bottom Bar */}
         <div className="footer-bottom">
           <p className="footer-copyright">
-            &copy; {new Date().getFullYear()} YOUR BRAND. All rights reserved.
+            &copy; {CURRENT_YEAR} CardriveX. All rights reserved.
           </p>
           <div className="footer-bottom-links">
             <a href="#">Privacy Policy</a>
@@ -73,6 +75,19 @@ export const Footer = () => {
             <a href="#">Terms of Service</a>
             <span className="divider">•</span>
             <a href="#">Service Guidelines</a>
+            <span className="divider">•</span>
+            <a
+              href="/admin"
+              className="admin-portal-link"
+              onClick={(e) => {
+                if (onOpenAdmin) {
+                  e.preventDefault();
+                  onOpenAdmin();
+                }
+              }}
+            >
+              🔒 Dispatch Admin Portal
+            </a>
           </div>
         </div>
       </div>

@@ -17,6 +17,10 @@ build/
 .env.test.local
 .env.production.local
 
+# Database backups (contain customer data — never commit)
+docs/migrations/backups/
+*.backup.json
+
 # Logs
 npm-debug.log*
 yarn-debug.log*

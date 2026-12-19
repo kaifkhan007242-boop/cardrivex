@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import Card from '../ui/Card';
-import Badge from '../ui/Badge';
 import Step1TripType from './Step1TripType';
 import Step2TripDetails from './Step2TripDetails';
 import Step3VehicleCategory from './Step3VehicleCategory';
 import Step4AddOns from './Step4AddOns';
 import Step5Summary from './Step5Summary';
+import BookingConfirmationModal from './BookingConfirmationModal';
 import './BookingWizard.css';
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
 
 const STEPS = [
   { id: 1, title: 'Trip Type' },
@@ -16,26 +18,42 @@ const STEPS = [
   { id: 5, title: 'Summary Review' }
 ];
 
+const INITIAL_BOOKING = {
+  tripType: 'one_way',
+  details: {
+    pickupLocation: '',
+    dropoffLocation: '',
+    pickupDate: '',
+    pickupTime: '',
+    returnDate: '',
+    returnTime: '',
+    hours: 4,
+    passengers: 1,
+    luggage: 1
+  },
+  category: 'sedan',
+  addOns: []
+};
+
+const INITIAL_CUSTOMER = {
+  customerName: '',
+  customerEmail: '',
+  customerPhone: '',
+  flightNumber: '',
+  specialRequests: ''
+};
+
 export const BookingWizard = () => {
   const [currentStep, setCurrentStep] = useState(1);
 
   // Consolidated Booking State across all steps
-  const [bookingData, setBookingData] = useState({
-    tripType: 'one_way',
-    details: {
-      pickupLocation: '',
-      dropoffLocation: '',
-      pickupDate: '',
-      pickupTime: '',
-      returnDate: '',
-      returnTime: '',
-      hours: 4,
-      passengers: 1,
-      luggage: 1
-    },
-    category: 'sedan',
-    addOns: []
-  });
+  const [bookingData, setBookingData] = useState({ ...INITIAL_BOOKING });
+
+  // Phase 5 — Customer contact info & submission state
+  const [customerInfo, setCustomerInfo] = useState({ ...INITIAL_CUSTOMER });
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState(null);
+  const [confirmedBooking, setConfirmedBooking] = useState(null);
 
   // Step 1: Trip Type
   const handleTripTypeChange = (type) => {
@@ -71,28 +89,100 @@ export const BookingWizard = () => {
     });
   };
 
+  // Step 5: Customer info change
+  const handleCustomerChange = (field, value) => {
+    setCustomerInfo((prev) => ({ ...prev, [field]: value }));
+  };
+
+  // Step 5: Booking submission
+  const handleSubmitBooking = async () => {
+    if (submitting) return; // Prevent duplicate submissions
+
+    setSubmitting(true);
+    setSubmitError(null);
+
+    try {
+      // Normalize selected add-on IDs to ensure string array format
+      const normalizedAddOns = Array.isArray(bookingData.addOns)
+        ? bookingData.addOns.map((item) => (typeof item === 'string' ? item : item?.id)).filter(Boolean)
+        : [];
+
+      if (import.meta.env.DEV) {
+        console.debug('[BookingWizard] Submitting reservation:', {
+          tripType: bookingData.tripType,
+          category: bookingData.category,
+          addOnsCount: normalizedAddOns.length,
+          selectedAddOns: normalizedAddOns
+        });
+      }
+
+      const payload = {
+        customerName:   customerInfo.customerName,
+        customerEmail:  customerInfo.customerEmail,
+        customerPhone:  customerInfo.customerPhone,
+        flightNumber:   customerInfo.flightNumber,
+        specialRequests: customerInfo.specialRequests,
+        pickupAddress:  bookingData.details.pickupLocation,
+        dropoffAddress: bookingData.details.dropoffLocation,
+        pickupDate:     bookingData.details.pickupDate,
+        pickupTime:     bookingData.details.pickupTime,
+        returnDate:     bookingData.details.returnDate,
+        returnTime:     bookingData.details.returnTime,
+        hours:          bookingData.details.hours,
+        passengers:     bookingData.details.passengers,
+        luggage:        bookingData.details.luggage,
+        tripType:       bookingData.tripType,
+        category:       bookingData.category,
+        selectedAddOns: normalizedAddOns
+      };
+
+      const response = await fetch(`${API_BASE_URL}/bookings`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        const message = result.errors
+          ? result.errors.join(' ')
+          : result.message || result.error || 'Booking submission failed. Please try again.';
+        setSubmitError(message);
+        return;
+      }
+
+      // Success — show confirmation modal
+      setConfirmedBooking(result.data);
+    } catch (err) {
+      console.warn('Booking submission connection error:', err);
+      setSubmitError('Unable to connect to the server. Please check your connection and try again.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   // Navigation handlers
   const nextStep = () => setCurrentStep((s) => Math.min(s + 1, 5));
   const prevStep = () => setCurrentStep((s) => Math.max(s - 1, 1));
   const resetWizard = () => {
-    setBookingData({
-      tripType: 'one_way',
-      details: {
-        pickupLocation: '',
-        dropoffLocation: '',
-        pickupDate: '',
-        pickupTime: '',
-        returnDate: '',
-        returnTime: '',
-        hours: 4,
-        passengers: 1,
-        luggage: 1
-      },
-      category: 'sedan',
-      addOns: []
-    });
+    setBookingData({ ...INITIAL_BOOKING });
+    setCustomerInfo({ ...INITIAL_CUSTOMER });
+    setSubmitting(false);
+    setSubmitError(null);
+    setConfirmedBooking(null);
     setCurrentStep(1);
   };
+
+  // ── Confirmation modal (post-submission success) ──────────────────────────
+  if (confirmedBooking) {
+    return (
+      <BookingConfirmationModal
+        bookingResult={confirmedBooking}
+        onClose={resetWizard}
+      />
+    );
+  }
 
   return (
     <Card glass className="booking-wizard-card">
@@ -158,8 +248,13 @@ export const BookingWizard = () => {
         {currentStep === 5 && (
           <Step5Summary
             bookingData={bookingData}
+            customerInfo={customerInfo}
+            onCustomerChange={handleCustomerChange}
             onPrev={prevStep}
             onReset={resetWizard}
+            onSubmit={handleSubmitBooking}
+            submitting={submitting}
+            submitError={submitError}
           />
         )}
       </div>
@@ -168,4 +263,3 @@ export const BookingWizard = () => {
 };
 
 export default BookingWizard;
-
